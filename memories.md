@@ -1,5 +1,15 @@
 # Memories
 
+## Compile Error 修复规范
+
+- 提交前必须检查文件内容没有错位：`src/CMakeLists.txt` 才能以 `cmake_minimum_required` 开头，`src/op_host/erf.cpp` 必须以 C++ `#include` 开头；如果 traceback 显示 `.cpp` 内出现 CMake 语句，优先排查提交包/复制步骤。
+- `op_host` 的 `AddConfig` 只能使用评测 CANN 支持的 socVersion。本次 CANN 8.5.0-beta.1 不接受 `ascend950`，当前保留 `ascend910`、`ascend310p`、`ascend310b`、`ascend910b`、`ascend910_93`；不要再盲目加入示例里的新 socVersion。
+- framework 算子 CMake 尽量显式绑定源文件：`op_host/CMakeLists.txt` 用 `set(host_src erf.cpp)`，`op_kernel/CMakeLists.txt` 显式写 `OP_TYPE Erf` 与 `KERNEL_FILE erf.cpp`，避免 `GLOB` 或只扫目录导致多文件/错文件参与编译。
+- kernel 侧 `GET_TILING_DATA` 后不要把生成对象直接按 `optiling::ErfTilingData&` 传递；更稳的做法是在入口处取出普通字段，再把 `uint32_t totalLength/tileLength` 传给 helper。
+- tiling 字段名以 kernel 编译生成的 `kernel_meta/*_tiling_data.h` 为准。本题在最终可编译路径中字段是 `tilingData.totalLength`、`tilingData.tileLength`，不是源码宏提示里的 `totalLength_`、`tileLength_`。
+- 不要设置无必要的非零 `SetTilingKey`，除非 kernel 里确实有对应 tiling key 分支和构建产物；否则可能造成运行时查找错误或 kernel 变体不匹配。
+- 遇到全 fail 先看 traceback 判断是否构建失败。只有 host/opbuild/kernel 编译全部通过后，测试点耗时和精度反馈才具有运行期分析意义。
+
 - 2026-04-29：赛题实际是 float32 ND 张量 `erf(x)`。此前记录的 `addcmul_tiling.h`、`addcmul.cpp`、`tiling_key_addmul.h`、`addmul.cpp` 是错误文件名；正确核心文件是 `src/op_kernel/erf_tiling.h`、`src/op_kernel/erf.cpp`、`src/op_kernel/tiling_key_erf.h`、`src/op_host/erf.cpp`。
 - 2026-04-29：第一版核心实现放在`src/op_kernel`和`src/op_host`。采用 `erf(x) ~= x * P(x^2)` 的 17 阶奇多项式近似，末尾截断到 `[-1, 1]`；本地 Python 估算 float32 Horner 在 `[-10, 10]` 最大绝对误差约 `2.85e-5`、最大相对误差约 `8.99e-5`。
 - 2026-04-29：tiling 首版采用真实长度均分，不对总长度做全局 32B 扩展；地址和长度 32B 对齐时用 `DataCopy`，非对齐尾块用 `DataCopyPad`。host 侧用每核约 2048 元素的启发式选择 `blockDim`，小 shape 避免开太多核，大 shape 尽量吃满平台 AIV 核数。
