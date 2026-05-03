@@ -23,3 +23,18 @@ ASCENDC开发framework的算子，主要实现
 当需要生成时我会下命令，生成在./test/
 
 每次对代码有改动后，在工作日志中留痕。每次有突破性进展（优化思路的新增，测试分数等）计入`memories.md`。
+
+## 提交结果、评分与版本管理
+
+平台 traceback 中的“最优用时”会随竞赛进行动态变化，因此不同提交的当次 reported score 不能直接横向比较。每次拿到新的平台反馈后，应执行以下流程：
+
+1. 将原始反馈文件放入 `traceback/`，文件名保留提交时间、pass/compileerror、提交序号。
+2. 若是 pass 结果，运行 `python scripts/update_erf_scores.py`，刷新 `results/erf_submission_cases.csv`、`results/erf_submission_scores.csv` 和 `results/erf_submission_scores.md`。
+   - 若同一个反馈文件中包含多张 pass 结果表，脚本会按 `run_no` 拆成同一提交的多次运行，例如 `21`、`21.2`，用于观察数据漂移。
+3. 比较提交优劣时，优先看统一口径：
+   - `score_latest_reported_best`：使用最新一次 pass traceback 的最优时间向量重算所有提交。
+   - `score_min_reported_best`：使用已见过的每个测试点 reported best 的历史最小值重算。
+   - `score_our_min_time`：使用我们所有提交中每个测试点的最小运行时间重算，用于观察代码本身相对我们自己的最佳组合差距。
+   - `score_reported_best` 只作为当时平台口径记录，不作为跨日期最终判断依据。
+4. 每次提交反馈处理完后，在 `worklog/` 记录本轮代码思路、逐点变化、是否保留；若有结论性经验或最好成绩变化，写入 `memories.md`。
+5. 每次平台提交对应的本地代码状态都应做 git commit，commit message 标注提交序号与核心方法，例如 `submit 21: rank-aware 2D tiling window`。若仓库配置了 remote，commit 后执行 push；若未配置 remote，应在回复中说明只能本地 commit，不能 push。

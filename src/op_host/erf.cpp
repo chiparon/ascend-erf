@@ -7,17 +7,29 @@ constexpr uint32_t BLOCK_SIZE = 32;
 constexpr uint32_t FLOAT_SIZE = 4;
 constexpr uint32_t ALIGN_NUM = BLOCK_SIZE / FLOAT_SIZE;
 constexpr uint32_t DEFAULT_TILE_LENGTH = 8192;
-constexpr uint32_t MIN_ELEMS_PER_CORE = 2048;
+constexpr uint32_t MIN_ELEMS_PER_CORE = 4096;
+constexpr uint32_t RANK2_SMALL_MIN_ELEMS_PER_CORE = 3072;
+constexpr uint32_t RANK2_SMALL_MAX_LENGTH = 4096;
 
 static uint64_t CeilDiv(uint64_t value, uint64_t factor)
 {
     return (value + factor - 1U) / factor;
 }
 
+static uint32_t GetElemsPerCore(uint64_t totalLength, uint64_t dimNum)
+{
+    if (dimNum == 2U && totalLength > RANK2_SMALL_MIN_ELEMS_PER_CORE && totalLength <= RANK2_SMALL_MAX_LENGTH) {
+        return RANK2_SMALL_MIN_ELEMS_PER_CORE;
+    }
+    return MIN_ELEMS_PER_CORE;
+}
+
 static ge::graphStatus TilingFunc(gert::TilingContext *context)
 {
     ErfTilingData tiling;
-    const uint64_t totalLength = static_cast<uint64_t>(context->GetInputShape(0)->GetOriginShape().GetShapeSize());
+    const gert::StorageShape *inputShape = context->GetInputShape(0);
+    const uint64_t totalLength = static_cast<uint64_t>(inputShape->GetOriginShape().GetShapeSize());
+    const uint64_t dimNum = static_cast<uint64_t>(inputShape->GetStorageShape().GetDimNum());
 
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     uint32_t coreNum = static_cast<uint32_t>(ascendcPlatform.GetCoreNumAiv());
@@ -28,7 +40,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext *context)
     uint32_t blockDim = 1U;
     if (totalLength > 0U) {
         const uint64_t dataBlockCount = CeilDiv(totalLength, ALIGN_NUM);
-        const uint64_t coreByWorkload = CeilDiv(totalLength, MIN_ELEMS_PER_CORE);
+        const uint64_t coreByWorkload = CeilDiv(totalLength, GetElemsPerCore(totalLength, dimNum));
         uint64_t wantedCoreNum = coreByWorkload < dataBlockCount ? coreByWorkload : dataBlockCount;
         wantedCoreNum = wantedCoreNum < coreNum ? wantedCoreNum : coreNum;
         blockDim = static_cast<uint32_t>(wantedCoreNum);

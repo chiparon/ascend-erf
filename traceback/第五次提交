@@ -1,0 +1,219 @@
+make: Entering directory '/home/judge/judge/submissions/1013/build'
+make[1]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[2]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+[ 50%] Generating ../autogen/copy_kernel_src.timestamp
+[ 50%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/erf.cpp.o
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+[ 50%] Built target ascendc_kernels_copy_kernel_srcs
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+[ 75%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/ascend910b/aic-ascend910b-ops-info.json
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+[ 75%] Built target ascendc_kernels_ops_info_gen_ascend910b
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+[ 75%] Built target cust_optiling
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+[100%] Linking CXX shared library libcustom_ascendc_cust_optiling.so
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+[100%] Built target custom_ascendc_cust_optiling
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make[3]: Entering directory '/home/judge/judge/submissions/1013/build'
+make[4]: Entering directory '/home/judge/judge/submissions/1013/build/op_kernel'
+[ascend910b] Generating Erf_e6b1a953d1b24fceb97344e47b65966c ...
+[INFO] RUNTIME(3822548,python3):2026-04-30-00:17:47.217.477 [task_fail_callback_data_manager.cc:88] 3822548 TaskFailCallBackManager: Constructor.
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.194.186 [log_utils.py:181][plog_print] [ascend910b]  Erf_e6b1a953d1b24fceb97344e47b65966c /home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:113:20: error: no member named 'totalLength' in 'optiling::ErfTilingData'; did you mean 'totalLength_'?
+    if (tilingData.totalLength == 0U) {
+                   ^~~~~~~~~~~
+                   totalLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:9:1: note: 'totalLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, totalLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:252:1: note: expanded from here
+totalLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:118:30: error: no member named 'totalLength' in 'optiling
+Opc tool start working now, please wait for a moment.
+[2026-04-30 00:17:50] [ERROR] [ascend910b] Erf_e6b1a953d1b24fceb97344e47b65966c /home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:113:20: error: no member named 'totalLength' in 'optiling::ErfTilingData'; did you mean 'totalLength_'?
+    if (tilingData.totalLength == 0U) {
+                   ^~~~~~~~~~~
+                   totalLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:9:1: note: 'totalLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, totalLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:252:1: note: expanded from here
+totalLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:118:30: error: no member named 'totalLength' in 'optiling::ErfTilingData'; did you mean 'totalLength_'?
+    op.Init(x, y, tilingData.totalLength, tilingData.tileLength);
+                             ^~~~~~~~~~~
+                             totalLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:9:1: note: 'totalLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, totalLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:252:1: note: expanded from here
+totalLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:118:54: error: no member named 'tileLength' in 'optiling::ErfTilingData'; did you mean 'tileLength_'?
+    op.Init(x, y, tilingData.totalLength, tilingData.tileLength);
+                                                     ^~~~~~~~~~
+                                                     tileLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:10:1: note: 'tileLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, tileLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:263:1: note: expanded from here
+tileLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:125:5: error: no matching function for call to 'RunErf'
+    RunErf(x, y, tilingData);
+    ^~~~~~
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:111:24: note: candidate function not viable: no known conversion from 'ErfTilingData' to 'const optiling::ErfTilingData' for 3rd argument
+__aicore__ inline void RunErf(GM_ADDR x, GM_ADDR y, const optiling::ErfTilingData &tilingData)
+                       ^
+4 errors generated.
+
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.194.784 [op_compilation.py:311][__single_op_compile] Exception occured, An error occurred during compile phases of CompileStage.INFERCHANNEL, msg is /home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:113:20: error: no member named 'totalLength' in 'optiling::ErfTilingData'; did you mean 'totalLength_'?
+    if (tilingData.totalLength == 0U) {
+                   ^~~~~~~~~~~
+                   totalLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:9:1: note: 'totalLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, totalLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:252:1: note: expanded from here
+totalLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cp
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.102 [opc_common.py:227][_log_error] Traceback (most recent call last):
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_opc_tool/op_compilation.py", line 303, in __single_op_compile
+    json_file_path = single_op_obj.op_compile()
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_opc_tool/single_op_compile.py", line 233, in op_compile
+    json_file_path = self.__call_op()
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_opc_tool/single_op_compile.py", line 143, in __call_op
+    op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_op_compile_base/common/register/operation_func_mgr.py", line 55, in wrapper
+    return func(*args, **kwargs)
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.131 [opc_common.py:227][_log_error]   File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_op_compile_base/common/utils/para_check.py", line 524, in _in_wrapper
+    return func(*args, **kwargs)
+  File "/home/judge/judge/submissions/1013/build/op_kernel/Erf_ascend910b/dynamic/Erf.py", line 246, in erf
+    compile_op(src, origin_func_name, op_info, options, code_channel, '{}', {'valueDepend': {}})
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_op_compile_base/asc_op_compiler/compile_op.py", line 1245, in compile_op
+    compile_op_common_part(cce_file, origin_func_name, op_info, compile_option_tuple, infered_info_from_ifile,
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.149 [opc_common.py:227][_log_error]   File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_op_compile_base/asc_op_compiler/compile_op.py", line 1012, in compile_op_common_part
+    code_channel, hardware_sync_in_asm = get_code_channel_v220_by_first_tiling_key(
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_op_compile_base/asc_op_compiler/ascendc_compile_v220.py", line 644, in get_code_channel_v220_by_first_tiling_key
+    CommonUtility.dump_build_log(out.decode(), compile_cmd, CompileStage.INFERCHANNEL, proc.returncode)
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/python/site-packages/asc_op_compile_base/asc_op_compiler/ascendc_common_utility.py", line 629, in dump_build_log
+    raise Exception("An error occurred during compile phases of {}, msg is {}".\
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.167 [opc_common.py:227][_log_error] Exception: An error occurred during compile phases of CompileStage.INFERCHANNEL, msg is /home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:113:20: error: no member named 'totalLength' in 'optiling::ErfTilingData'; did you mean 'totalLength_'?
+    if (tilingData.totalLength == 0U) {
+                   ^~~~~~~~~~~
+                   totalLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:9:1: note: 'totalLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, totalLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:252:1: note: expanded from here
+totalLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:118:30: error: no m
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.211 [op_compilation.py:190][record_compile_error_info] Op[Erf] of index[0] compile failed, kernelName: Erf_e6b1a953d1b24fceb97344e47b65966c.
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.688 [opc_common.py:520][opc_log_full] [op_compilation.py:192][record_compile_error_info] reason is:[An error occurred during compile phases of CompileStage.INFERCHANNEL, msg is /home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:113:20: error: no member named 'totalLength' in 'optiling::ErfTilingData'; did you mean 'totalLength_'?
+    if (tilingData.totalLength == 0U) {
+                   ^~~~~~~~~~~
+                   totalLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:9:1: note: 'totalLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, totalLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.715 [opc_common.py:520][opc_log_full]   data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:252:1: note: expanded from here
+totalLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:118:30: error: no member named 'totalLength' in 'optiling::ErfTilingData'; did you mean 'totalLength_'?
+    op.Init(x, y, tilingData.totalLength, tilingData.tileLength);
+                             ^~~~~~~~~~~
+                             totalLength_
+/home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:9:1: note: 'totalLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, totalLength);
+^
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.734 [opc_common.py:520][opc_log_full] /home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:252:1: note: expanded from here
+totalLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:118:54: error: no member named 'tileLength' in 'optiling::ErfTilingData'; did you mean 'tileLength_'?
+    op.Init(x, y, tilingData.totalLength, tilingData.tileLength);
+                                                     ^~~~~~~~~~
+                                                     tileLength_
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.752 [opc_common.py:520][opc_log_full] /home/judge/judge/submissions/1013/code/op_kernel/erf_tiling.h:10:1: note: 'tileLength_' declared here
+TILING_DATA_FIELD_DEF(uint32_t, tileLength);
+^
+/home/judge/Ascend/cann-8.5.0-beta.1/aarch64-linux/asc/../../include/register/tilingdata_base.h:212:13: note: expanded from macro 'TILING_DATA_FIELD_DEF'
+  data_type field_name##_ = 0;                                                                                         \
+            ^
+<scratch space>:263:1: note: expanded from here
+tileLength_
+^
+/home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:125:5: error: no matching function for call to 'RunErf'
+    RunErf(x, y, tilingData);
+    ^~~~~~
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.196.769 [opc_common.py:520][opc_log_full] /home/judge/judge/submissions/1013/code/op_kernel/erf.cpp:111:24: note: candidate function not viable: no known conversion from 'ErfTilingData' to 'const optiling::ErfTilingData' for 3rd argument
+__aicore__ inline void RunErf(GM_ADDR x, GM_ADDR y, const optiling::ErfTilingData &tilingData)
+                       ^
+4 errors generated.
+].
+[ERROR] TBE(3822548,python3):2026-04-30-00:17:50.200.507 [opc.py:683][main] Opc tool compile failed.
+[INFO] RUNTIME(3822548,python3):2026-04-30-00:17:50.251.521 [task_fail_callback_data_manager.cc:93] 3822548 ~TaskFailCallBackManager: Destructor.
+[INFO] ATRACE(3822548,python3):2026-04-30-00:17:50.318.915 [stacktrace_signal.c:194](tid:3822548) unregister all signal handlers, can not capture signal.
+/home/judge/judge/submissions/1013/build/op_kernel/ascendc_kernels/binary/ascend910b/erf/Erf_e6b1a953d1b24fceb97344e47b65966c.json not generated!
+make[4]: *** [/home/judge/judge/submissions/1013/build/op_kernel/Erf_ascend910b/erf.make:3: erf0] Error 1
+make[4]: Leaving directory '/home/judge/judge/submissions/1013/build/op_kernel'
+Traceback (most recent call last):
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/ascendc_compile_kernel.py", line 277, in <module>
+    kernel_builder.ascendc_build()
+  File "/home/judge/Ascend/cann-8.5.0-beta.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/ascendc_compile_kernel.py", line 214, in ascendc_build
+    raise RuntimeError('Kernel Compilation Error: OpType {} Kernel File {}!'.format(
+RuntimeError: Kernel Compilation Error: OpType Erf Kernel File /home/judge/judge/submissions/1013/code/op_kernel/erf.cpp!
+make[3]: *** [op_kernel/CMakeFiles/Erf_ascend910b.dir/build.make:70: op_kernel/CMakeFiles/Erf_ascend910b] Error 1
+make[3]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make[2]: *** [CMakeFiles/Makefile2:291: op_kernel/CMakeFiles/Erf_ascend910b.dir/all] Error 2
+make[2]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make[1]: *** [CMakeFiles/Makefile2:324: op_kernel/CMakeFiles/binary.dir/rule] Error 2
+make[1]: Leaving directory '/home/judge/judge/submissions/1013/build'
+make: *** [Makefile:260: binary] Error 2
+make: Leaving directory '/home/judge/judge/submissions/1013/build'

@@ -1,0 +1,25 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/home/judge/judge/submissions/1006/build
+-- Opbuild generating sources
+opbuild ops info: 
+CMake Error at /home/judge/Ascend/cann-8.5.0-beta.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:570 (message):
+  opbuild ops error: Invalid socVersion ascend950 of op Erf, please check
+  whether AddConfig are correctly configured in Opdef.
+
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:4 (npu_op_code_gen)
+
+
+-- Configuring incomplete, errors occurred!
+See also "/home/judge/judge/submissions/1006/build/CMakeFiles/CMakeOutput.log".

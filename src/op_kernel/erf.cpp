@@ -4,14 +4,24 @@
 constexpr uint32_t BUFFER_NUM = 2;
 constexpr uint32_t FLOATS_PER_BLOCK = 8;
 
+constexpr float ERF_C0 = 1.128379226f;
+constexpr float ERF_C1 = -0.375934571f;
+constexpr float ERF_C2 = 0.1121195704f;
+constexpr float ERF_C3 = -0.02589662001f;
+constexpr float ERF_C4 = 0.004558383953f;
+constexpr float ERF_C5 = -0.0005857336801f;
+constexpr float ERF_C6 = 0.00005090361083f;
+constexpr float ERF_C7 = -0.000002632685209f;
+constexpr float ERF_C8 = 0.00000006051555346f;
+
 __aicore__ inline uint32_t AlignUp(uint32_t value, uint32_t align)
 {
     return (value + align - 1U) / align * align;
 }
 
-class KernelErf {
+class KernelErfPolyFast {
 public:
-    __aicore__ inline KernelErf() {}
+    __aicore__ inline KernelErfPolyFast() {}
 
     __aicore__ inline void Init(GM_ADDR x, GM_ADDR y, uint32_t totalLength, uint32_t tileLength)
     {
@@ -38,6 +48,7 @@ public:
 
         pipe.InitBuffer(inQueueX, BUFFER_NUM, this->tileLength * sizeof(float));
         pipe.InitBuffer(outQueueY, BUFFER_NUM, this->tileLength * sizeof(float));
+        pipe.InitBuffer(tmpBuffer, this->tileLength * sizeof(float));
     }
 
     __aicore__ inline void Process()
@@ -70,12 +81,38 @@ private:
         inQueueX.EnQue(xLocal);
     }
 
+    __aicore__ inline void HornerStep(const AscendC::LocalTensor<float> &poly,
+                                      const AscendC::LocalTensor<float> &square,
+                                      float coeff, uint32_t length)
+    {
+        AscendC::Mul(poly, poly, square, length);
+        AscendC::Adds(poly, poly, coeff, length);
+    }
+
     __aicore__ inline void Compute(uint32_t length)
     {
         AscendC::LocalTensor<float> xLocal = inQueueX.DeQue<float>();
         AscendC::LocalTensor<float> yLocal = outQueueY.AllocTensor<float>();
         const uint32_t calcLength = AlignUp(length, FLOATS_PER_BLOCK);
-        AscendC::Erf<float, false>(yLocal, xLocal, calcLength);
+        AscendC::LocalTensor<float> squareLocal = tmpBuffer.Get<float>();
+
+        AscendC::Mul(squareLocal, xLocal, xLocal, calcLength);
+
+        AscendC::Duplicate(yLocal, ERF_C8, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C7, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C6, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C5, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C4, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C3, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C2, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C1, calcLength);
+        HornerStep(yLocal, squareLocal, ERF_C0, calcLength);
+
+        AscendC::Mul(yLocal, yLocal, xLocal, calcLength);
+
+        AscendC::Mins(yLocal, yLocal, 1.0f, calcLength);
+        AscendC::Maxs(yLocal, yLocal, -1.0f, calcLength);
+
         outQueueY.EnQue<float>(yLocal);
         inQueueX.FreeTensor(xLocal);
     }
@@ -97,6 +134,7 @@ private:
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECIN, BUFFER_NUM> inQueueX;
     AscendC::TQue<AscendC::TPosition::VECOUT, BUFFER_NUM> outQueueY;
+    AscendC::TBuf<AscendC::TPosition::VECCALC> tmpBuffer;
     AscendC::GlobalTensor<float> xGm;
     AscendC::GlobalTensor<float> yGm;
 
@@ -113,7 +151,7 @@ __aicore__ inline void RunErf(GM_ADDR x, GM_ADDR y, uint32_t totalLength, uint32
         return;
     }
 
-    KernelErf op;
+    KernelErfPolyFast op;
     op.Init(x, y, totalLength, tileLength);
     op.Process();
 }
