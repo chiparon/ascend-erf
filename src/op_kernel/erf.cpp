@@ -29,15 +29,30 @@ public:
 
         const uint32_t blockNum = AscendC::GetBlockNum();
         const uint32_t blockIdx = AscendC::GetBlockIdx();
-        const uint64_t baseLength = totalLength / blockNum;
-        const uint64_t remain = totalLength % blockNum;
+        const uint64_t totalBlockCount =
+            (static_cast<uint64_t>(totalLength) + FLOATS_PER_BLOCK - 1U) / FLOATS_PER_BLOCK;
+        const uint64_t baseBlockCount = totalBlockCount / blockNum;
+        const uint64_t remainBlockCount = totalBlockCount % blockNum;
 
-        if (blockIdx < remain) {
-            this->blockLength = baseLength + 1U;
-            this->blockOffset = static_cast<uint64_t>(blockIdx) * this->blockLength;
+        uint64_t localBlockCount = 0;
+        uint64_t localBlockOffset = 0;
+        if (blockIdx < remainBlockCount) {
+            localBlockCount = baseBlockCount + 1U;
+            localBlockOffset = static_cast<uint64_t>(blockIdx) * localBlockCount;
         } else {
-            this->blockLength = baseLength;
-            this->blockOffset = remain * (baseLength + 1U) + static_cast<uint64_t>(blockIdx - remain) * baseLength;
+            localBlockCount = baseBlockCount;
+            localBlockOffset = remainBlockCount * (baseBlockCount + 1U) +
+                               static_cast<uint64_t>(blockIdx - remainBlockCount) * baseBlockCount;
+        }
+
+        this->blockOffset = localBlockOffset * FLOATS_PER_BLOCK;
+        const uint64_t blockEnd = (localBlockOffset + localBlockCount) * FLOATS_PER_BLOCK;
+        if (this->blockOffset >= totalLength || localBlockCount == 0U) {
+            this->blockLength = 0;
+        } else if (blockEnd > totalLength) {
+            this->blockLength = totalLength - this->blockOffset;
+        } else {
+            this->blockLength = localBlockCount * FLOATS_PER_BLOCK;
         }
 
         this->tileNum = this->blockLength / this->tileLength;
