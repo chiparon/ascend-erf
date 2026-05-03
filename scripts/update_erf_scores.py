@@ -61,13 +61,20 @@ def parse_optional_time_us(text: str) -> float | None:
 
 
 def parse_submit_no(name: str) -> int | None:
+    match = re.match(r"(\d+)(?:st|nd|rd|th)\b", name, re.IGNORECASE)
+    if match:
+        return int(match.group(1))
     match = re.search(r"pass-(\d+)", name, re.IGNORECASE)
     if match:
         return int(match.group(1))
-    match = re.search(r"(\d+)(?:st|nd|rd|th)\b", name, re.IGNORECASE)
-    if match:
-        return int(match.group(1))
     return None
+
+
+def parse_run_start(name: str) -> int:
+    if not re.match(r"\d+(?:st|nd|rd|th)\b", name, re.IGNORECASE):
+        return 1
+    match = re.search(r"pass-(\d+)", name, re.IGNORECASE)
+    return int(match.group(1)) if match else 1
 
 
 def parse_timestamp(name: str) -> str:
@@ -79,6 +86,7 @@ def parse_traceback(path: Path) -> list[Submission]:
     submit_no = parse_submit_no(path.name)
     if submit_no is None or "pass" not in path.name.lower():
         return []
+    run_start = parse_run_start(path.name)
 
     text = path.read_text(encoding="utf-8", errors="replace")
     blocks: list[list[CaseRow]] = []
@@ -106,7 +114,7 @@ def parse_traceback(path: Path) -> list[Submission]:
         blocks.append(rows)
 
     submissions: list[Submission] = []
-    for run_no, block in enumerate(blocks, start=1):
+    for run_no, block in enumerate(blocks, start=run_start):
         submissions.append(
             Submission(
                 submit_no=submit_no,

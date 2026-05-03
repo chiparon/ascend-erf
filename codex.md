@@ -32,6 +32,7 @@ ASCENDC开发framework的算子，主要实现
 2. 若是 pass 结果，运行 `python scripts/update_erf_scores.py`，刷新 `results/erf_submission_cases.csv`、`results/erf_submission_scores.csv` 和 `results/erf_submission_scores.md`。
    - 若同一个反馈文件中包含多张 pass 结果表，脚本会按 `run_no` 拆成同一提交的多次运行，例如 `21`、`21.2`，用于观察数据漂移。
    - 若某个 run 出现 `Time Limit Exceeded` 或缺失用时，脚本会保留该 run，但对应分数标为 `NA`，不参与有效提交优劣排序。
+   - 若文件名形如 `21th-pass-7`，表示第 21 轮策略的第 7 次采样；脚本会优先解析开头的 `21th` 作为提交/策略号，并把 `pass-7` 作为 run 序号。
 3. 比较提交优劣时，优先看统一口径：
    - `score_latest_reported_best`：使用最新一次 pass traceback 的最优时间向量重算所有提交。
    - `score_min_reported_best`：使用已见过的每个测试点 reported best 的历史最小值重算。
