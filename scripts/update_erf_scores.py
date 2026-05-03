@@ -26,7 +26,7 @@ class CaseRow:
     case_id: int
     status: str
     error_pct: float
-    time_us: float
+    time_us: float | None
     reported_best_us: float
 
 
@@ -52,6 +52,12 @@ def parse_time_us(text: str) -> float:
         raise ValueError(f"Cannot parse time value: {text!r}")
     value = float(match.group(1))
     return value * 1000.0 if match.group(2) == "ms" else value
+
+
+def parse_optional_time_us(text: str) -> float | None:
+    if text.strip() == "-":
+        return None
+    return parse_time_us(text)
 
 
 def parse_submit_no(name: str) -> int | None:
@@ -91,7 +97,7 @@ def parse_traceback(path: Path) -> list[Submission]:
                 case_id=case_id,
                 status=parts[1].strip(),
                 error_pct=float(parts[2].strip().rstrip("%")),
-                time_us=parse_time_us(parts[3]),
+                time_us=parse_optional_time_us(parts[3]),
                 reported_best_us=parse_time_us(parts[4]),
             )
         )
@@ -118,7 +124,23 @@ def score_case(time_us: float, best_us: float) -> float:
 
 
 def score_submission(cases: tuple[CaseRow, ...], best_by_case: dict[int, float]) -> float:
-    return sum(score_case(row.time_us, best_by_case[row.case_id]) for row in cases)
+    return sum(score_case(row.time_us, best_by_case[row.case_id]) for row in cases if row.time_us is not None)
+
+
+def valid_for_score(cases: tuple[CaseRow, ...]) -> bool:
+    return all(row.status == "Pass" and row.time_us is not None for row in cases)
+
+
+def fmt_maybe_num(value: float | None, digits: int = 3) -> str:
+    if value is None:
+        return ""
+    return fmt_num(value, digits)
+
+
+def fmt_score(cases: tuple[CaseRow, ...], best_by_case: dict[int, float]) -> str:
+    if not valid_for_score(cases):
+        return "NA"
+    return fmt_num(score_submission(cases, best_by_case))
 
 
 def fmt_num(value: float, digits: int = 3) -> str:
@@ -164,7 +186,7 @@ def write_case_csv(submissions: list[Submission]) -> None:
                         row.case_id,
                         row.status,
                         fmt_num(row.error_pct),
-                        fmt_num(row.time_us),
+                        fmt_maybe_num(row.time_us),
                         fmt_num(row.reported_best_us),
                     ]
                 )
@@ -195,7 +217,9 @@ def write_score_csv(
         )
         for submission in submissions:
             reported_best = {row.case_id: row.reported_best_us for row in submission.cases}
-            total_time = sum(row.time_us for row in submission.cases)
+            total_time = None
+            if valid_for_score(submission.cases):
+                total_time = sum(row.time_us for row in submission.cases if row.time_us is not None)
             writer.writerow(
                 [
                     submission.label,
@@ -203,11 +227,11 @@ def write_score_csv(
                     submission.run_no,
                     submission.timestamp,
                     submission.name,
-                    fmt_num(score_submission(submission.cases, reported_best)),
-                    fmt_num(score_submission(submission.cases, latest_best)),
-                    fmt_num(score_submission(submission.cases, min_reported_best)),
-                    fmt_num(score_submission(submission.cases, our_min_time)),
-                    fmt_num(total_time),
+                    fmt_score(submission.cases, reported_best),
+                    fmt_score(submission.cases, latest_best),
+                    fmt_score(submission.cases, min_reported_best),
+                    fmt_score(submission.cases, our_min_time),
+                    fmt_maybe_num(total_time),
                 ]
             )
 
@@ -219,7 +243,7 @@ def write_markdown(
     our_min_time: dict[int, float],
 ) -> None:
     path = RESULTS_DIR / "erf_submission_scores.md"
-    latest = submissions[-1]
+    latest = next((submission for submission in reversed(submissions) if valid_for_score(submission.cases)), submissions[-1])
     case_ids = sorted(latest_best)
     case_headers = " | ".join(f"C{case_id}" for case_id in case_ids)
 
@@ -245,7 +269,9 @@ def write_markdown(
 
     for submission in submissions:
         reported_best = {row.case_id: row.reported_best_us for row in submission.cases}
-        total_time = sum(row.time_us for row in submission.cases)
+        total_time = None
+        if valid_for_score(submission.cases):
+            total_time = sum(row.time_us for row in submission.cases if row.time_us is not None)
         lines.append(
             "| "
             + " | ".join(
@@ -253,11 +279,11 @@ def write_markdown(
                     submission.label,
                     f"`{submission.name}`",
                     str(submission.run_no),
-                    fmt_num(score_submission(submission.cases, reported_best)),
-                    fmt_num(score_submission(submission.cases, latest_best)),
-                    fmt_num(score_submission(submission.cases, min_reported_best)),
-                    fmt_num(score_submission(submission.cases, our_min_time)),
-                    fmt_num(total_time),
+                    fmt_score(submission.cases, reported_best),
+                    fmt_score(submission.cases, latest_best),
+                    fmt_score(submission.cases, min_reported_best),
+                    fmt_score(submission.cases, our_min_time),
+                    fmt_maybe_num(total_time),
                 ]
             )
             + " |"
@@ -274,7 +300,7 @@ def write_markdown(
     )
     for submission in submissions:
         by_case = {row.case_id: row.time_us for row in submission.cases}
-        row_values = " | ".join(fmt_num(by_case[case_id]) for case_id in case_ids)
+        row_values = " | ".join(fmt_maybe_num(by_case[case_id]) for case_id in case_ids)
         lines.append(f"| {submission.label} | {row_values} |")
 
     lines.extend(
@@ -305,21 +331,29 @@ def main() -> int:
     if not submissions:
         raise SystemExit("No pass tracebacks found.")
 
-    latest_best = {row.case_id: row.reported_best_us for row in submissions[-1].cases}
+    latest_valid = next((submission for submission in reversed(submissions) if valid_for_score(submission.cases)), None)
+    if latest_valid is None:
+        raise SystemExit("No valid pass runs found.")
+    latest_best = {row.case_id: row.reported_best_us for row in latest_valid.cases}
     all_case_ids = sorted(latest_best)
     min_reported_best = {
         case_id: min(row.reported_best_us for sub in submissions for row in sub.cases if row.case_id == case_id)
         for case_id in all_case_ids
     }
     our_min_time = {
-        case_id: min(row.time_us for sub in submissions for row in sub.cases if row.case_id == case_id)
+        case_id: min(
+            row.time_us
+            for sub in submissions
+            for row in sub.cases
+            if row.case_id == case_id and row.time_us is not None
+        )
         for case_id in all_case_ids
     }
 
     write_case_csv(submissions)
     write_score_csv(submissions, latest_best, min_reported_best, our_min_time)
     write_markdown(submissions, latest_best, min_reported_best, our_min_time)
-    print(f"Parsed {len(submissions)} pass runs into {RESULTS_DIR}")
+    print(f"Parsed {len(submissions)} result runs into {RESULTS_DIR}")
     return 0
 
 
